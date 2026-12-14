@@ -15,14 +15,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sikobar.ui.FormState
 import com.example.sikobar.ui.components.AppTextField
 import com.example.sikobar.ui.components.AppTopBar
+import com.example.sikobar.ui.components.InfoBanner
 import com.example.sikobar.ui.components.PrimaryButton
 import com.example.sikobar.ui.theme.*
 import com.example.sikobar.util.isValidEmail
@@ -33,11 +34,12 @@ import com.example.sikobar.util.isValidEmail
 
 @Composable
 fun LoginScreen(
-    onLogin: (email: String) -> Unit,
+    form: FormState,
+    sessionExpired: Boolean,
+    onLogin: (email: String, password: String) -> Unit,
     onRegister: () -> Unit,
 ) {
     StatusBarIcons(darkIcons = true)
-    val context = LocalContext.current
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
@@ -69,6 +71,10 @@ fun LoginScreen(
             fontSize = 14.sp,
             color = TextSecondary
         )
+        if (sessionExpired) {
+            Spacer(Modifier.height(16.dp))
+            InfoBanner("Sesi berakhir, silakan login ulang.", background = WarnSoft, content = WarnAmber)
+        }
         Spacer(Modifier.height(24.dp))
 
         AppTextField(
@@ -89,22 +95,17 @@ fun LoginScreen(
             keyboardType = KeyboardType.Password,
             error = passwordError
         )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "Lupa password?",
-            color = BrandGreen,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier
-                .align(Alignment.End)
-                .clickable { showComingSoon(context) }
-        )
+        form.message?.let {
+            Spacer(Modifier.height(10.dp))
+            Text(it, color = DangerRed, fontSize = 13.sp)
+        }
         Spacer(Modifier.height(20.dp))
         PrimaryButton(
-            text = "Masuk",
+            text = if (form.saving) "Memproses..." else "Masuk",
+            enabled = !form.saving,
             onClick = {
                 submitted = true
-                if (isValidEmail(email) && password.length >= 6) onLogin(email)
+                if (isValidEmail(email) && password.length >= 6) onLogin(email, password)
             },
             modifier = Modifier.fillMaxWidth()
         )
@@ -120,13 +121,6 @@ fun LoginScreen(
             )
         }
         Spacer(Modifier.height(24.dp))
-        Text(
-            "Tips demo: email yang mengandung kata \"kasir\" akan masuk sebagai Kasir.",
-            fontSize = 11.sp,
-            color = TextHint,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -136,8 +130,9 @@ fun LoginScreen(
 
 @Composable
 fun RegisterScreen(
+    form: FormState,
     onBack: () -> Unit,
-    onRegister: (name: String, storeName: String, email: String) -> Unit,
+    onRegister: (name: String, storeName: String, email: String, password: String) -> Unit,
 ) {
     StatusBarIcons(darkIcons = true)
     var name by rememberSaveable { mutableStateOf("") }
@@ -183,7 +178,7 @@ fun RegisterScreen(
                 label = "Email",
                 placeholder = "nama@email.com",
                 keyboardType = KeyboardType.Email,
-                error = emailError
+                error = emailError ?: form.errors["email"]
             )
             Spacer(Modifier.height(14.dp))
             AppTextField(
@@ -203,14 +198,19 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Password,
                 error = confirmError
             )
+            form.message?.let {
+                Spacer(Modifier.height(14.dp))
+                Text(it, color = DangerRed, fontSize = 13.sp)
+            }
             Spacer(Modifier.height(24.dp))
             PrimaryButton(
-                text = "Daftar",
+                text = if (form.saving) "Memproses..." else "Daftar",
+                enabled = !form.saving,
                 onClick = {
                     submitted = true
                     val valid = name.isNotBlank() && storeName.isNotBlank() && isValidEmail(email) &&
                         password.length >= 6 && confirm == password
-                    if (valid) onRegister(name, storeName, email)
+                    if (valid) onRegister(name, storeName, email, password)
                 },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -232,11 +232,11 @@ fun RegisterScreen(
 @Preview(showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
 private fun LoginPreview() {
-    SIKOBARTheme { LoginScreen(onLogin = {}, onRegister = {}) }
+    SIKOBARTheme { LoginScreen(FormState(), sessionExpired = true, onLogin = { _, _ -> }, onRegister = {}) }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
 private fun RegisterPreview() {
-    SIKOBARTheme { RegisterScreen(onBack = {}, onRegister = { _, _, _ -> }) }
+    SIKOBARTheme { RegisterScreen(FormState(), onBack = {}, onRegister = { _, _, _, _ -> }) }
 }

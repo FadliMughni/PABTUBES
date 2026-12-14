@@ -90,7 +90,7 @@ fun ProfileScreen(
                 Text(store.name, fontSize = 14.sp, color = TextPrimary)
                 Spacer(Modifier.height(8.dp))
                 CaptionText("Alamat")
-                Text(store.address, fontSize = 14.sp, color = TextPrimary)
+                Text(store.address.ifBlank { "-" }, fontSize = 14.sp, color = TextPrimary)
             }
 
             Spacer(Modifier.height(12.dp))

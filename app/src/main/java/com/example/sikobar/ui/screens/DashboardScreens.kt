@@ -24,23 +24,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.sikobar.data.Product
+import com.example.sikobar.data.Dashboard
 import com.example.sikobar.data.SampleData
 import com.example.sikobar.data.StockActivity
-import com.example.sikobar.data.StockStatus
-import com.example.sikobar.data.StockType
 import com.example.sikobar.data.User
 import com.example.sikobar.ui.components.*
 import com.example.sikobar.ui.theme.*
 import com.example.sikobar.util.compactRupiah
 import com.example.sikobar.util.formatDayTime
 import com.example.sikobar.util.greeting
-import com.example.sikobar.util.isSameDay
 
 // ===========================================================================
 // 03 · Dashboard Pemilik
@@ -49,7 +45,7 @@ import com.example.sikobar.util.isSameDay
 @Composable
 fun OwnerDashboardScreen(
     storeName: String,
-    products: List<Product>,
+    summary: Dashboard,
     onAddProduct: () -> Unit,
     onStockIn: () -> Unit,
     onStockOut: () -> Unit,
@@ -59,11 +55,6 @@ fun OwnerDashboardScreen(
     modifier: Modifier = Modifier,
 ) {
     StatusBarIcons(darkIcons = false)
-    val context = LocalContext.current
-    val lowCount = products.count { it.status == StockStatus.LOW }
-    val outCount = products.count { it.status == StockStatus.OUT }
-    val stockValue = products.sumOf { it.buyPrice * it.stock }
-    val restock = products.filter { it.status != StockStatus.AVAILABLE }.take(5)
 
     Column(
         modifier
@@ -75,17 +66,17 @@ fun OwnerDashboardScreen(
             greeting = greeting(),
             title = storeName,
             roleLabel = "PEMILIK",
-            onNotification = { showComingSoon(context) }
+            onNotification = onSeeAllRestock
         )
         Column(Modifier.padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(AppIcons.Box, InfoSoft, InfoBlue, products.size.toString(), "Total Produk", Modifier.weight(1f))
-                StatCard(Icons.Outlined.WarningAmber, WarnSoft, WarnAmber, lowCount.toString(), "Stok Menipis", Modifier.weight(1f))
+                StatCard(AppIcons.Box, InfoSoft, InfoBlue, summary.totalProducts.toString(), "Total Produk", Modifier.weight(1f))
+                StatCard(Icons.Outlined.WarningAmber, WarnSoft, WarnAmber, summary.lowStock.toString(), "Stok Menipis", Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(Icons.Outlined.Close, DangerSoft, DangerRed, outCount.toString(), "Stok Habis", Modifier.weight(1f))
-                StatCard(Icons.Outlined.PointOfSale, MintContainer, BrandGreen, compactRupiah(stockValue), "Nilai Stok", Modifier.weight(1f))
+                StatCard(Icons.Outlined.Close, DangerSoft, DangerRed, summary.outOfStock.toString(), "Stok Habis", Modifier.weight(1f))
+                StatCard(Icons.Outlined.PointOfSale, MintContainer, BrandGreen, compactRupiah(summary.stockValue), "Nilai Stok", Modifier.weight(1f))
             }
 
             Spacer(Modifier.height(20.dp))
@@ -101,10 +92,10 @@ fun OwnerDashboardScreen(
             Spacer(Modifier.height(20.dp))
             SectionHeader("Perlu Restok", "Lihat semua", onSeeAllRestock)
             Spacer(Modifier.height(8.dp))
-            if (restock.isEmpty()) {
+            if (summary.restock.isEmpty()) {
                 Text("Semua stok masih aman.", fontSize = 13.sp, color = TextSecondary)
             } else {
-                restock.forEach { product ->
+                summary.restock.forEach { product ->
                     ProductRow(product, onClick = { onProductClick(product.id) })
                     Spacer(Modifier.height(10.dp))
                 }
@@ -120,15 +111,13 @@ fun OwnerDashboardScreen(
 @Composable
 fun CashierDashboardScreen(
     user: User,
-    activities: List<StockActivity>,
+    summary: Dashboard,
     onRecordOut: () -> Unit,
+    onSeeRestock: () -> Unit,
     onSeeHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     StatusBarIcons(darkIcons = false)
-    val context = LocalContext.current
-    val now = System.currentTimeMillis()
-    val todayOut = activities.filter { it.type == StockType.OUT && isSameDay(it.timestamp, now) }
 
     Column(
         modifier
@@ -140,17 +129,17 @@ fun CashierDashboardScreen(
             greeting = "Halo, selamat bertugas",
             title = user.name,
             roleLabel = "KASIR",
-            onNotification = { showComingSoon(context) }
+            onNotification = onSeeRestock
         )
         Column(Modifier.padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
                     Icons.AutoMirrored.Outlined.ReceiptLong, InfoSoft, InfoBlue,
-                    todayOut.size.toString(), "Transaksi hari ini", Modifier.weight(1f)
+                    summary.todayTransactions.toString(), "Transaksi hari ini", Modifier.weight(1f)
                 )
                 StatCard(
                     Icons.Outlined.ArrowUpward, DangerSoft, DangerRed,
-                    "${todayOut.sumOf { it.quantity }} pcs", "Barang keluar", Modifier.weight(1f)
+                    summary.todayQuantity.toString(), "Barang keluar", Modifier.weight(1f)
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -179,11 +168,10 @@ fun CashierDashboardScreen(
             SectionHeader("Aktivitas Terakhir", "Riwayat", onSeeHistory)
             Spacer(Modifier.height(8.dp))
             WhiteCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), modifier = Modifier.fillMaxWidth()) {
-                val recent = activities.take(3)
-                if (recent.isEmpty()) {
+                if (summary.recent.isEmpty()) {
                     Text("Belum ada aktivitas.", fontSize = 13.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 12.dp))
                 }
-                recent.forEach { activity ->
+                summary.recent.forEach { activity ->
                     ActivityRow(activity, title = activity.productName, subtitle = formatDayTime(activity.timestamp))
                 }
             }
@@ -192,29 +180,30 @@ fun CashierDashboardScreen(
 }
 
 // ===========================================================================
-// Riwayat (tab "Riwayat" pada Kasir)
+// Riwayat Stok (tab "Riwayat" pada Kasir, tombol riwayat di Catat Stok pada Pemilik)
 // ===========================================================================
 
 @Composable
-fun HistoryScreen(activities: List<StockActivity>, modifier: Modifier = Modifier) {
+fun HistoryList(activities: List<StockActivity>) {
     StatusBarIcons(darkIcons = true)
-    Column(modifier.fillMaxSize().background(AppBackground)) {
-        AppTopBar(title = "Riwayat Stok")
-        if (activities.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Belum ada riwayat.", color = TextSecondary)
-            }
-        } else {
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(activities, key = { it.id }) { activity ->
-                    WhiteCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp), modifier = Modifier.fillMaxWidth()) {
-                        ActivityRow(
-                            activity,
-                            title = activity.productName,
-                            subtitle = formatDayTime(activity.timestamp) + " · oleh " + activity.byUser
-                        )
-                    }
-                }
+    if (activities.isEmpty()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Belum ada riwayat.", color = TextSecondary)
+        }
+        return
+    }
+    LazyColumn(
+        Modifier.navigationBarsPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(activities, key = { it.id }) { activity ->
+            WhiteCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp), modifier = Modifier.fillMaxWidth()) {
+                ActivityRow(
+                    activity,
+                    title = activity.productName,
+                    subtitle = formatDayTime(activity.timestamp) + " · oleh " + activity.byUser
+                )
             }
         }
     }
@@ -224,7 +213,7 @@ fun HistoryScreen(activities: List<StockActivity>, modifier: Modifier = Modifier
 @Composable
 private fun OwnerDashboardPreview() {
     SIKOBARTheme {
-        OwnerDashboardScreen(SampleData.store.name, SampleData.products, {}, {}, {}, {}, {}, {})
+        OwnerDashboardScreen(SampleData.store.name, SampleData.dashboard, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -232,6 +221,6 @@ private fun OwnerDashboardPreview() {
 @Composable
 private fun CashierDashboardPreview() {
     SIKOBARTheme {
-        CashierDashboardScreen(SampleData.cashier, SampleData.activities(), {}, {})
+        CashierDashboardScreen(SampleData.cashier, SampleData.dashboard, {}, {}, {})
     }
 }

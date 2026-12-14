@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.example.sikobar.data.LoadState
 import com.example.sikobar.data.Product
 import com.example.sikobar.data.SampleData
+import com.example.sikobar.data.StockStatus
 import com.example.sikobar.ui.components.*
 import com.example.sikobar.ui.components.SearchField
 import com.example.sikobar.ui.theme.*
@@ -53,6 +55,9 @@ fun ProductListScreen(
     onProductClick: (Int) -> Unit,
     onAddProduct: () -> Unit,
     onRetry: () -> Unit,
+    restockOnly: Boolean = false,
+    onRestockOnlyChange: (Boolean) -> Unit = {},
+    errorMessage: String? = null,
     modifier: Modifier = Modifier,
 ) {
     StatusBarIcons(darkIcons = true)
@@ -61,7 +66,19 @@ fun ProductListScreen(
     var sort by rememberSaveable { mutableStateOf(ProductSort.CATALOG) }
     var sortMenuOpen by remember { mutableStateOf(false) }
 
+    // Daftar menahan posisi gulirnya, jadi produk baru (paling atas) perlu digulirkan ke layar.
+    val listState = rememberLazyListState()
+    var newestId by rememberSaveable { mutableStateOf(products.firstOrNull()?.id) }
+    LaunchedEffect(products) {
+        val id = products.firstOrNull()?.id
+        if (id != newestId) {
+            newestId = id
+            listState.scrollToItem(0)
+        }
+    }
+
     val filtered = products
+        .filter { !restockOnly || it.status != StockStatus.AVAILABLE }
         .filter { selectedCategory == null || it.category == selectedCategory }
         .filter {
             query.isBlank() ||
@@ -97,7 +114,7 @@ fun ProductListScreen(
 
             when (loadState) {
                 LoadState.LOADING -> ProductListSkeleton()
-                LoadState.ERROR -> ErrorState(onRetry = onRetry)
+                LoadState.ERROR -> ErrorState(onRetry = onRetry, message = errorMessage)
                 LoadState.CONTENT -> {
                     Column(Modifier.padding(horizontal = 16.dp)) {
                         Spacer(Modifier.height(12.dp))
@@ -108,7 +125,13 @@ fun ProductListScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        item { CategoryChip("Semua", selectedCategory == null) { selectedCategory = null } }
+                        item {
+                            CategoryChip("Semua", selectedCategory == null && !restockOnly) {
+                                selectedCategory = null
+                                onRestockOnlyChange(false)
+                            }
+                        }
+                        item { CategoryChip("Perlu Restok", restockOnly) { onRestockOnlyChange(!restockOnly) } }
                         items(categories) { name ->
                             CategoryChip(name, selectedCategory == name) { selectedCategory = name }
                         }
@@ -140,6 +163,7 @@ fun ProductListScreen(
                         }
                     } else {
                         LazyColumn(
+                            state = listState,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -237,7 +261,7 @@ fun LoadingPill(text: String, modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------------------
 
 @Composable
-fun ErrorState(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun ErrorState(onRetry: () -> Unit, message: String?, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -253,30 +277,13 @@ fun ErrorState(onRetry: () -> Unit, modifier: Modifier = Modifier) {
         Text("Gagal memuat data", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.",
+            message ?: "Terjadi kesalahan. Silakan coba lagi.",
             fontSize = 13.sp,
             color = TextSecondary,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
         OutlineButton("Coba Lagi", onClick = onRetry, modifier = Modifier.width(140.dp))
-    }
-}
-
-/** Snackbar gelap "Sesi berakhir" seperti di frame 12. */
-@Composable
-fun SessionExpiredBar(onLogin: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .background(DarkSurface, RoundedCornerShape(8.dp))
-            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("Sesi berakhir, silakan login ulang.", color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
-        TextButton(onClick = onLogin) {
-            Text("LOGIN", color = MintContainer, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-        }
     }
 }
 
@@ -300,9 +307,9 @@ private fun ProductListLoadingPreview() {
 @Composable
 private fun ProductListErrorPreview() {
     SIKOBARTheme {
-        Box(Modifier.fillMaxSize()) {
-            ProductListScreen(emptyList(), emptyList(), LoadState.ERROR, true, {}, {}, {})
-            SessionExpiredBar(onLogin = {}, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
-        }
+        ProductListScreen(
+            emptyList(), emptyList(), LoadState.ERROR, true, {}, {}, {},
+            errorMessage = "Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi."
+        )
     }
 }
