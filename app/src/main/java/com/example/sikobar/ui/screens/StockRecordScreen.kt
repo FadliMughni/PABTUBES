@@ -17,9 +17,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -52,6 +54,8 @@ import com.example.sikobar.util.rupiah
 
 /**
  * @param onBack null jika layar ditampilkan sebagai tab (tanpa tombol kembali).
+ * @param onHistory null jika tombol riwayat tidak ditampilkan.
+ * @param onSave memanggil fungsi terakhir untuk mengosongkan formulir setelah berhasil disimpan.
  * @param allowStockIn false untuk Kasir (hanya boleh mencatat barang keluar).
  */
 @Composable
@@ -60,8 +64,10 @@ fun StockRecordScreen(
     initialProductId: Int?,
     initialType: StockType,
     onBack: (() -> Unit)?,
-    onSave: (productId: Int, type: StockType, quantity: Int, note: String) -> Unit,
+    onSave: (productId: Int, type: StockType, quantity: Int, note: String, clear: () -> Unit) -> Unit,
     allowStockIn: Boolean = true,
+    saving: Boolean = false,
+    onHistory: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     StatusBarIcons(darkIcons = true)
@@ -78,7 +84,13 @@ fun StockRecordScreen(
     val canSave = product != null && quantity > 0 && !notEnough
 
     Column(modifier.fillMaxSize().background(AppBackground).imePadding()) {
-        AppTopBar(title = "Catat Stok", onBack = onBack)
+        AppTopBar(title = "Catat Stok", onBack = onBack) {
+            if (onHistory != null) {
+                IconButton(onClick = onHistory) {
+                    Icon(Icons.Outlined.History, contentDescription = "Riwayat stok", tint = TextPrimary)
+                }
+            }
+        }
 
         Column(
             Modifier
@@ -115,11 +127,11 @@ fun StockRecordScreen(
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ProductThumb(size = 40.dp)
+                    ProductThumb(product.photoUrl, size = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(product.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${product.category} · ${product.sku}", fontSize = 11.sp, color = TextSecondary)
+                        Text(product.caption, fontSize = 11.sp, color = TextSecondary)
                         Text(rupiah(product.sellPrice), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = BrandGreen)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -217,14 +229,15 @@ fun StockRecordScreen(
                 .padding(16.dp)
         ) {
             PrimaryButton(
-                text = "Simpan Transaksi",
-                enabled = canSave,
+                text = if (saving) "Menyimpan..." else "Simpan Transaksi",
+                enabled = canSave && !saving,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     if (product != null && canSave) {
-                        onSave(product.id, type, quantity, note.trim())
-                        quantityText = "1"
-                        note = ""
+                        onSave(product.id, type, quantity, note) {
+                            quantityText = "1"
+                            note = ""
+                        }
                     }
                 }
             )
@@ -232,21 +245,28 @@ fun StockRecordScreen(
     }
 
     if (pickerOpen) {
+        var query by remember { mutableStateOf("") }
+        val matches = products.filter { it.name.contains(query, ignoreCase = true) || it.sku.contains(query, ignoreCase = true) }
         AlertDialog(
             onDismissRequest = { pickerOpen = false },
             title = { Text("Pilih Produk") },
             text = {
-                LazyColumn(Modifier.heightIn(max = 400.dp)) {
-                    items(products, key = { it.id }) { item ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { productId = item.id; pickerOpen = false }
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(item.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            StockBadge(item)
+                Column {
+                    SearchField(query, { query = it }, placeholder = "Cari nama atau SKU...")
+                    Spacer(Modifier.height(8.dp))
+                    if (matches.isEmpty()) Text("Produk tidak ditemukan.", color = TextSecondary)
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(matches, key = { it.id }) { item ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { productId = item.id; pickerOpen = false }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(item.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                StockBadge(item)
+                            }
                         }
                     }
                 }
@@ -303,6 +323,6 @@ private fun StepperButton(icon: ImageVector, filled: Boolean, onClick: () -> Uni
 @Composable
 private fun StockRecordPreview() {
     SIKOBARTheme {
-        StockRecordScreen(SampleData.products, 3, StockType.IN, onBack = {}, onSave = { _, _, _, _ -> })
+        StockRecordScreen(SampleData.products, 3, StockType.IN, onBack = {}, onSave = { _, _, _, _, _ -> })
     }
 }

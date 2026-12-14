@@ -54,5 +54,14 @@ fun greeting(now: Long = System.currentTimeMillis()): String {
     }
 }
 
+/**
+ * Waktu transaksi dari server. Jam pencatatan hanya dipakai jika tanggalnya sama,
+ * karena transaksi bisa dicatat untuk tanggal sebelumnya.
+ */
+fun parseServerTime(date: String, createdAt: String): Long {
+    val (pattern, text) = if (createdAt.startsWith(date)) "yyyy-MM-dd'T'HH:mm:ssXXX" to createdAt else "yyyy-MM-dd" to date
+    return SimpleDateFormat(pattern, Locale.US).parse(text)?.time ?: 0
+}
+
 fun isValidEmail(email: String): Boolean =
     Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$").matches(email.trim())

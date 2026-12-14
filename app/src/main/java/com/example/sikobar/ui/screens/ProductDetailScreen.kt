@@ -16,11 +16,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.sikobar.data.Product
 import com.example.sikobar.data.SampleData
 import com.example.sikobar.data.StockActivity
@@ -68,18 +71,30 @@ fun ProductDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            // Foto produk
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .height(150.dp)
-                    .background(MintContainer, RoundedCornerShape(12.dp)),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(AppIcons.Box, contentDescription = null, tint = BrandGreen, modifier = Modifier.size(48.dp))
-                Spacer(Modifier.height(10.dp))
-                Text("Foto produk", fontSize = 12.sp, color = BrandGreenDark)
+            if (product.photoUrl != null) {
+                AsyncImage(
+                    model = product.photoUrl,
+                    contentDescription = "Foto ${product.name}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MintContainer)
+                )
+            } else {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(150.dp)
+                        .background(MintContainer, RoundedCornerShape(12.dp)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(AppIcons.Box, contentDescription = null, tint = BrandGreen, modifier = Modifier.size(48.dp))
+                    Spacer(Modifier.height(10.dp))
+                    Text("Belum ada foto", fontSize = 12.sp, color = BrandGreenDark)
+                }
             }
             Spacer(Modifier.height(16.dp))
             Text(product.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -87,7 +102,7 @@ fun ProductDetailScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RoleChip(product.category, background = InfoSoft, content = InfoBlue)
                 Spacer(Modifier.width(8.dp))
-                Text("SKU: ${product.sku}", fontSize = 12.sp, color = TextSecondary)
+                Text("SKU: ${product.sku.ifBlank { "-" }}", fontSize = 12.sp, color = TextSecondary)
             }
 
             when (product.status) {
@@ -127,7 +142,7 @@ fun ProductDetailScreen(
                     }
                 )
                 InfoRow("Stok minimum", "${product.minStock} ${product.unit}")
-                InfoRow("Supplier", product.supplier)
+                InfoRow("Supplier", product.supplier.ifBlank { "-" })
             }
 
             Spacer(Modifier.height(12.dp))
@@ -162,7 +177,7 @@ fun ProductDetailScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlineButton("Stok Keluar", onClick = onStockOut, modifier = Modifier.weight(1f), enabled = product.stock > 0)
-            PrimaryButton("Stok Masuk", onClick = onStockIn, modifier = Modifier.weight(1f))
+            if (canEdit) PrimaryButton("Stok Masuk", onClick = onStockIn, modifier = Modifier.weight(1f))
         }
     }
 
@@ -170,7 +185,7 @@ fun ProductDetailScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Hapus produk?") },
-            text = { Text("\"${product.name}\" akan dihapus permanen beserta datanya.") },
+            text = { Text("\"${product.name}\" akan dihapus dari daftar produk. Riwayat stoknya tetap tersimpan.") },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }) {
                     Text("Hapus", color = DangerRed, fontWeight = FontWeight.SemiBold)

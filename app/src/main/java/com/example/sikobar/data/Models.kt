@@ -6,9 +6,11 @@ enum class UserRole(val label: String) {
 }
 
 data class User(
+    val id: Int,
     val name: String,
     val email: String,
-    val role: UserRole
+    val role: UserRole,
+    val active: Boolean = true
 ) {
     val initials: String
         get() = name.split(" ")
@@ -19,17 +21,20 @@ data class User(
 
 data class StoreInfo(
     val name: String,
-    val address: String
+    val address: String = "",
+    val phone: String = ""
 )
 
 data class Category(
     val id: Int,
-    val name: String
+    val name: String,
+    val productCount: Int = 0
 )
 
 data class Product(
     val id: Int,
     val name: String,
+    val categoryId: Int?,
     val category: String,
     val sku: String,
     val buyPrice: Long,
@@ -37,7 +42,8 @@ data class Product(
     val stock: Int,
     val minStock: Int,
     val unit: String,
-    val supplier: String = "-"
+    val supplier: String = "",
+    val photoUrl: String? = null
 ) {
     val status: StockStatus
         get() = when {
@@ -45,6 +51,10 @@ data class Product(
             stock <= minStock -> StockStatus.LOW
             else -> StockStatus.AVAILABLE
         }
+
+    /** "Sembako · BR-001", tanpa titik jika SKU kosong. */
+    val caption: String
+        get() = if (sku.isBlank()) category else "$category · $sku"
 
     /** Satuan singkat untuk badge, mis. "botol" -> "btl". */
     val unitShort: String
@@ -69,6 +79,20 @@ data class StockActivity(
     val timestamp: Long,
     val byUser: String,
     val note: String = ""
+)
+
+data class ProductDetail(val product: Product, val history: List<StockActivity>)
+
+/** Ringkasan dashboard. Bagian kasir kosong untuk Pemilik, dan sebaliknya. */
+data class Dashboard(
+    val totalProducts: Int = 0,
+    val lowStock: Int = 0,
+    val outOfStock: Int = 0,
+    val stockValue: Long = 0,
+    val restock: List<Product> = emptyList(),
+    val todayTransactions: Int = 0,
+    val todayQuantity: Int = 0,
+    val recent: List<StockActivity> = emptyList()
 )
 
 enum class LoadState { LOADING, CONTENT, ERROR }

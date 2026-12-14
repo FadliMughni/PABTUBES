@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.sikobar.data.Product
 import com.example.sikobar.data.StockActivity
 import com.example.sikobar.data.StockStatus
@@ -310,8 +312,18 @@ fun InfoBanner(
 // Produk
 // ---------------------------------------------------------------------------
 
+/** Foto kecil produk, atau ikon kotak jika belum ada foto. */
 @Composable
-fun ProductThumb(size: Dp = 44.dp) {
+fun ProductThumb(photoUrl: String?, size: Dp = 44.dp) {
+    if (photoUrl != null) {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(MintContainer)
+        )
+        return
+    }
     IconBox(
         icon = AppIcons.Box,
         background = MintContainer,
@@ -353,7 +365,7 @@ fun ProductRow(product: Product, onClick: () -> Unit, modifier: Modifier = Modif
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ProductThumb()
+        ProductThumb(product.photoUrl)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -368,7 +380,7 @@ fun ProductRow(product: Product, onClick: () -> Unit, modifier: Modifier = Modif
             val soldOut = product.status == StockStatus.OUT
             val strike = if (soldOut) TextDecoration.LineThrough else TextDecoration.None
             Text(
-                "${product.category} · ${product.sku}",
+                product.caption,
                 fontSize = 11.sp,
                 color = TextSecondary,
                 maxLines = 1,
@@ -412,6 +424,9 @@ fun ActivityRow(
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, fontSize = 11.sp, color = TextSecondary)
+            if (activity.note.isNotBlank()) {
+                Text(activity.note, fontSize = 11.sp, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Text(
             (if (incoming) "+" else "−") + activity.quantity,
