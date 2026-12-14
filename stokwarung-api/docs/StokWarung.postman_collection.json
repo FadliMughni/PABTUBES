@@ -1,0 +1,2413 @@
+{
+  "info": {
+    "name": "StokWarung API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Dokumentasi 21 endpoint StokWarung API, lengkap dengan contoh respons berhasil dan gagal.\n\nJalankan Login Pemilik dan Login Kasir lebih dulu. Token, produk_id, kategori_id, dan kasir_id terisi otomatis setelah login atau menambah data.\n\nEmail dan SKU harus unik, jadi ganti isinya jika permintaan tambah data dijalankan untuk kedua kali."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "token_kasir",
+      "value": ""
+    },
+    {
+      "key": "kategori_id",
+      "value": "1"
+    },
+    {
+      "key": "produk_id",
+      "value": "1"
+    },
+    {
+      "key": "kasir_id",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autentikasi",
+      "item": [
+        {
+          "name": "Login Pemilik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/login",
+            "description": "Publik. Token otomatis disimpan ke variabel koleksi.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sari@tokobusari.id\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/login",
+                "description": "Publik. Token otomatis disimpan ke variabel koleksi.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"sari@tokobusari.id\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login berhasil\",\n  \"data\": {\n    \"token\": \"1|contohToken\",\n    \"user\": {\n      \"id\": 1,\n      \"nama\": \"Sari Wulandari\",\n      \"email\": \"sari@tokobusari.id\",\n      \"role\": \"pemilik\",\n      \"aktif\": true,\n      \"toko\": {\n        \"id\": 1,\n        \"nama\": \"Toko Kelontong Bu Sari\",\n        \"alamat\": \"Jl. Melati No. 12, Bandung\",\n        \"telepon\": \"081234567890\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Password salah",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/login",
+                "description": "Publik. Token otomatis disimpan ke variabel koleksi.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"sari@tokobusari.id\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Email atau password salah\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Kasir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/login",
+            "description": "Publik. Token otomatis disimpan ke variabel koleksi.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rina.kasir@tokobusari.id\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/login",
+                "description": "Publik. Token otomatis disimpan ke variabel koleksi.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"rina.kasir@tokobusari.id\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login berhasil\",\n  \"data\": {\n    \"token\": \"1|contohToken\",\n    \"user\": {\n      \"id\": 2,\n      \"nama\": \"Rina Anggraini\",\n      \"email\": \"rina.kasir@tokobusari.id\",\n      \"role\": \"kasir\",\n      \"aktif\": true,\n      \"toko\": {\n        \"id\": 1,\n        \"nama\": \"Toko Kelontong Bu Sari\",\n        \"alamat\": \"Jl. Melati No. 12, Bandung\",\n        \"telepon\": \"081234567890\"\n      }\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token_kasir', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrasi Pemilik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/register",
+            "description": "Publik. Membuat toko beserta akun pemiliknya.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"nama_toko\": \"Toko Budi\",\n  \"alamat\": \"Jl. Contoh No. 1\",\n  \"telepon\": \"081200000000\",\n  \"email\": \"budi@toko.id\",\n  \"password\": \"rahasia1\",\n  \"password_confirmation\": \"rahasia1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/register",
+                "description": "Publik. Membuat toko beserta akun pemiliknya.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"nama_toko\": \"Toko Budi\",\n  \"alamat\": \"Jl. Contoh No. 1\",\n  \"telepon\": \"081200000000\",\n  \"email\": \"budi@toko.id\",\n  \"password\": \"rahasia1\",\n  \"password_confirmation\": \"rahasia1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Registrasi berhasil\",\n  \"data\": {\n    \"token\": \"1|contohToken\",\n    \"user\": {\n      \"id\": 3,\n      \"nama\": \"Budi Santoso\",\n      \"email\": \"budi@toko.id\",\n      \"role\": \"pemilik\",\n      \"aktif\": true,\n      \"toko\": {\n        \"id\": 2,\n        \"nama\": \"Toko Budi\",\n        \"alamat\": \"Jl. Contoh No. 1\",\n        \"telepon\": \"081200000000\"\n      }\n    }\n  }\n}"
+            },
+            {
+              "name": "422 Email sudah dipakai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/register",
+                "description": "Publik. Membuat toko beserta akun pemiliknya.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"nama_toko\": \"Toko Budi\",\n  \"alamat\": \"Jl. Contoh No. 1\",\n  \"telepon\": \"081200000000\",\n  \"email\": \"budi@toko.id\",\n  \"password\": \"rahasia1\",\n  \"password_confirmation\": \"rahasia1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"email\": [\n      \"Email sudah dipakai\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profil",
+      "item": [
+        {
+          "name": "Lihat Profil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/profil",
+            "description": "Semua peran."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/profil",
+                "description": "Semua peran."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profil diambil\",\n  \"data\": {\n    \"id\": 1,\n    \"nama\": \"Sari Wulandari\",\n    \"email\": \"sari@tokobusari.id\",\n    \"role\": \"pemilik\",\n    \"aktif\": true,\n    \"toko\": {\n      \"id\": 1,\n      \"nama\": \"Toko Kelontong Bu Sari\",\n      \"alamat\": \"Jl. Melati No. 12, Bandung\",\n      \"telepon\": \"081234567890\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Tanpa token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/profil",
+                "description": "Semua peran."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Sesi berakhir, silakan login ulang\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/profil",
+            "description": "Semua peran. Data toko hanya berubah jika pengguna adalah Pemilik.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Sari Wulandari\",\n  \"email\": \"sari@tokobusari.id\",\n  \"nama_toko\": \"Toko Kelontong Bu Sari\",\n  \"alamat\": \"Jl. Melati No. 12, Bandung\",\n  \"telepon\": \"081234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/profil",
+                "description": "Semua peran. Data toko hanya berubah jika pengguna adalah Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Sari Wulandari\",\n  \"email\": \"sari@tokobusari.id\",\n  \"nama_toko\": \"Toko Kelontong Bu Sari\",\n  \"alamat\": \"Jl. Melati No. 12, Bandung\",\n  \"telepon\": \"081234567890\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profil diperbarui\",\n  \"data\": {\n    \"id\": 1,\n    \"nama\": \"Sari Wulandari\",\n    \"email\": \"sari@tokobusari.id\",\n    \"role\": \"pemilik\",\n    \"aktif\": true,\n    \"toko\": {\n      \"id\": 1,\n      \"nama\": \"Toko Kelontong Bu Sari\",\n      \"alamat\": \"Jl. Melati No. 12, Bandung\",\n      \"telepon\": \"081234567890\"\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/profil/password",
+            "description": "Semua peran. Perangkat lain yang memakai akun ini harus login ulang.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password_lama\": \"password123\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/profil/password",
+                "description": "Semua peran. Perangkat lain yang memakai akun ini harus login ulang.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password_lama\": \"password123\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Password diubah\",\n  \"data\": null\n}"
+            },
+            {
+              "name": "422 Password lama salah",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/profil/password",
+                "description": "Semua peran. Perangkat lain yang memakai akun ini harus login ulang.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password_lama\": \"password123\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"password_lama\": [\n      \"Password lama salah\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Ringkasan Pemilik",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard",
+            "description": "Isi ringkasan mengikuti peran pengguna."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/dashboard",
+                "description": "Isi ringkasan mengikuti peran pengguna."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ringkasan diambil\",\n  \"data\": {\n    \"total_produk\": 128,\n    \"stok_menipis\": 7,\n    \"stok_habis\": 2,\n    \"nilai_stok\": 12418100,\n    \"perlu_restok\": [\n      {\n        \"id\": 70,\n        \"kategori_id\": 6,\n        \"kategori\": \"Makanan Ringan\",\n        \"nama\": \"SilverQueen Mede 58 g\",\n        \"sku\": \"MR-014\",\n        \"satuan\": \"pcs\",\n        \"harga_beli\": 12700,\n        \"harga_jual\": 15500,\n        \"stok\": 0,\n        \"stok_minimum\": 6,\n        \"status\": \"habis\",\n        \"supplier\": \"UD Sinar Jaya\",\n        \"foto_url\": null\n      },\n      {\n        \"id\": 125,\n        \"kategori_id\": 1,\n        \"kategori\": \"Sembako\",\n        \"nama\": \"Gula Pasir Gulaku 1 kg\",\n        \"sku\": \"GL-004\",\n        \"satuan\": \"pcs\",\n        \"harga_beli\": 15000,\n        \"harga_jual\": 17000,\n        \"stok\": 0,\n        \"stok_minimum\": 10,\n        \"status\": \"habis\",\n        \"supplier\": \"CV Sumber Rejeki\",\n        \"foto_url\": null\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ringkasan Kasir",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard",
+            "description": "Isi ringkasan mengikuti peran pengguna.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_kasir}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/dashboard",
+                "description": "Isi ringkasan mengikuti peran pengguna.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_kasir}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ringkasan diambil\",\n  \"data\": {\n    \"transaksi_hari_ini\": 3,\n    \"barang_keluar_hari_ini\": 27,\n    \"aktivitas_terakhir\": [\n      {\n        \"id\": 129,\n        \"produk_id\": 126,\n        \"produk\": \"Indomie Goreng 85 g\",\n        \"satuan\": \"pcs\",\n        \"jenis\": \"keluar\",\n        \"jumlah\": 5,\n        \"tanggal\": \"2026-12-14\",\n        \"keterangan\": \"Penjualan eceran\",\n        \"dicatat_oleh\": \"Rina Anggraini\",\n        \"stok_sekarang\": 120,\n        \"dibuat_pada\": \"2026-12-14T18:22:15+07:00\"\n      },\n      {\n        \"id\": 128,\n        \"produk_id\": 124,\n        \"produk\": \"Aqua Botol 600 ml\",\n        \"satuan\": \"botol\",\n        \"jenis\": \"keluar\",\n        \"jumlah\": 12,\n        \"tanggal\": \"2026-12-14\",\n        \"keterangan\": \"Penjualan eceran\",\n        \"dicatat_oleh\": \"Rina Anggraini\",\n        \"stok_sekarang\": 48,\n        \"dibuat_pada\": \"2026-12-14T18:22:15+07:00\"\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "Tambah Kategori",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kategori",
+            "description": "Khusus Pemilik.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Rokok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Rokok\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kategori ditambahkan\",\n  \"data\": {\n    \"id\": 8,\n    \"nama\": \"Rokok\",\n    \"jumlah_produk\": 0\n  }\n}"
+            },
+            {
+              "name": "422 Nama sudah dipakai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Rokok\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"nama\": [\n      \"Nama sudah dipakai\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Oleh Kasir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Rokok\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Hanya Pemilik yang bisa melakukan ini\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('kategori_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Kategori",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kategori/{{kategori_id}}",
+            "description": "Khusus Pemilik.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Rokok dan Korek\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori/{{kategori_id}}",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Rokok dan Korek\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kategori diperbarui\",\n  \"data\": {\n    \"id\": 8,\n    \"nama\": \"Rokok dan Korek\",\n    \"jumlah_produk\": 0\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kategori/{{kategori_id}}",
+            "description": "Khusus Pemilik. Ditolak (409) jika kategori masih memiliki produk."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori/{{kategori_id}}",
+                "description": "Khusus Pemilik. Ditolak (409) jika kategori masih memiliki produk."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Kategori dihapus\",\n  \"data\": null\n}"
+            },
+            {
+              "name": "409 Masih berisi produk",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori/{{kategori_id}}",
+                "description": "Khusus Pemilik. Ditolak (409) jika kategori masih memiliki produk."
+              },
+              "code": 409,
+              "status": "Conflict",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Kategori Sembako masih berisi 24 produk. Pindahkan atau hapus produknya dulu.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('kategori_id', '1');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kategori",
+            "description": "Semua peran."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kategori",
+                "description": "Semua peran."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar kategori diambil\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nama\": \"Sembako\",\n      \"jumlah_produk\": 24\n    },\n    {\n      \"id\": 2,\n      \"nama\": \"Makanan Instan\",\n      \"jumlah_produk\": 15\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Produk",
+      "item": [
+        {
+          "name": "Daftar Produk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk?cari=minyak&status=menipis",
+            "description": "Semua peran. Parameter opsional: cari (nama atau SKU), kategori_id, dan status (aman, menipis, habis)."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk?cari=minyak&status=menipis",
+                "description": "Semua peran. Parameter opsional: cari (nama atau SKU), kategori_id, dan status (aman, menipis, habis)."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar produk diambil\",\n  \"data\": [\n    {\n      \"id\": 127,\n      \"kategori_id\": 1,\n      \"kategori\": \"Sembako\",\n      \"nama\": \"Minyak Goreng Bimoli 2 L\",\n      \"sku\": \"MG-002\",\n      \"satuan\": \"botol\",\n      \"harga_beli\": 34000,\n      \"harga_jual\": 38500,\n      \"stok\": 4,\n      \"stok_minimum\": 10,\n      \"status\": \"menipis\",\n      \"supplier\": \"CV Sumber Rejeki\",\n      \"foto_url\": null\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah Produk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk",
+            "description": "Khusus Pemilik. Kirim sebagai multipart/form-data. Foto opsional, JPG atau PNG maksimal 2 MB. Stok awal dicatat sebagai transaksi masuk.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "Kecap Bango 520 ml",
+                  "type": "text"
+                },
+                {
+                  "key": "kategori_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "sku",
+                  "value": "KC-900",
+                  "type": "text"
+                },
+                {
+                  "key": "satuan",
+                  "value": "botol",
+                  "type": "text"
+                },
+                {
+                  "key": "harga_beli",
+                  "value": "21000",
+                  "type": "text"
+                },
+                {
+                  "key": "harga_jual",
+                  "value": "24500",
+                  "type": "text"
+                },
+                {
+                  "key": "stok_awal",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "stok_minimum",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "supplier",
+                  "value": "CV Sumber Rejeki",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true,
+                  "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk",
+                "description": "Khusus Pemilik. Kirim sebagai multipart/form-data. Foto opsional, JPG atau PNG maksimal 2 MB. Stok awal dicatat sebagai transaksi masuk.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nama",
+                      "value": "Kecap Bango 520 ml",
+                      "type": "text"
+                    },
+                    {
+                      "key": "kategori_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sku",
+                      "value": "KC-900",
+                      "type": "text"
+                    },
+                    {
+                      "key": "satuan",
+                      "value": "botol",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_beli",
+                      "value": "21000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_jual",
+                      "value": "24500",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_awal",
+                      "value": "12",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_minimum",
+                      "value": "5",
+                      "type": "text"
+                    },
+                    {
+                      "key": "supplier",
+                      "value": "CV Sumber Rejeki",
+                      "type": "text"
+                    },
+                    {
+                      "key": "foto",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                    }
+                  ]
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Produk ditambahkan\",\n  \"data\": {\n    \"id\": 129,\n    \"kategori_id\": \"1\",\n    \"kategori\": \"Sembako\",\n    \"nama\": \"Kecap Bango 520 ml\",\n    \"sku\": \"KC-900\",\n    \"satuan\": \"botol\",\n    \"harga_beli\": \"21000\",\n    \"harga_jual\": \"24500\",\n    \"stok\": 12,\n    \"stok_minimum\": \"5\",\n    \"status\": \"aman\",\n    \"supplier\": \"CV Sumber Rejeki\",\n    \"foto_url\": null\n  }\n}"
+            },
+            {
+              "name": "422 Harga jual terlalu rendah dan SKU sama",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk",
+                "description": "Khusus Pemilik. Kirim sebagai multipart/form-data. Foto opsional, JPG atau PNG maksimal 2 MB. Stok awal dicatat sebagai transaksi masuk.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nama",
+                      "value": "Kecap Bango 520 ml",
+                      "type": "text"
+                    },
+                    {
+                      "key": "kategori_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sku",
+                      "value": "KC-900",
+                      "type": "text"
+                    },
+                    {
+                      "key": "satuan",
+                      "value": "botol",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_beli",
+                      "value": "21000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_jual",
+                      "value": "24500",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_awal",
+                      "value": "12",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_minimum",
+                      "value": "5",
+                      "type": "text"
+                    },
+                    {
+                      "key": "supplier",
+                      "value": "CV Sumber Rejeki",
+                      "type": "text"
+                    },
+                    {
+                      "key": "foto",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                    }
+                  ]
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"sku\": [\n      \"SKU sudah dipakai produk lain\"\n    ],\n    \"harga_jual\": [\n      \"Harga jual tidak boleh lebih rendah dari harga beli\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Oleh Kasir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk",
+                "description": "Khusus Pemilik. Kirim sebagai multipart/form-data. Foto opsional, JPG atau PNG maksimal 2 MB. Stok awal dicatat sebagai transaksi masuk.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nama",
+                      "value": "Kecap Bango 520 ml",
+                      "type": "text"
+                    },
+                    {
+                      "key": "kategori_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sku",
+                      "value": "KC-900",
+                      "type": "text"
+                    },
+                    {
+                      "key": "satuan",
+                      "value": "botol",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_beli",
+                      "value": "21000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_jual",
+                      "value": "24500",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_awal",
+                      "value": "12",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_minimum",
+                      "value": "5",
+                      "type": "text"
+                    },
+                    {
+                      "key": "supplier",
+                      "value": "CV Sumber Rejeki",
+                      "type": "text"
+                    },
+                    {
+                      "key": "foto",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                    }
+                  ]
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Hanya Pemilik yang bisa melakukan ini\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('produk_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Produk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk/{{produk_id}}",
+            "description": "Semua peran. Produk milik toko lain dibalas 404."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk/{{produk_id}}",
+                "description": "Semua peran. Produk milik toko lain dibalas 404."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Detail produk diambil\",\n  \"data\": {\n    \"id\": 129,\n    \"kategori_id\": 1,\n    \"kategori\": \"Sembako\",\n    \"nama\": \"Kecap Bango 520 ml\",\n    \"sku\": \"KC-900\",\n    \"satuan\": \"botol\",\n    \"harga_beli\": 21000,\n    \"harga_jual\": 24500,\n    \"stok\": 12,\n    \"stok_minimum\": 5,\n    \"status\": \"aman\",\n    \"supplier\": \"CV Sumber Rejeki\",\n    \"foto_url\": null\n  }\n}"
+            },
+            {
+              "name": "404 Tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk/{{produk_id}}",
+                "description": "Semua peran. Produk milik toko lain dibalas 404."
+              },
+              "code": 404,
+              "status": "Not Found",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak ditemukan\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Produk",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk/{{produk_id}}",
+            "description": "Khusus Pemilik. Stok tidak bisa diubah di sini.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Kecap Bango 520 ml\",\n  \"kategori_id\": 1,\n  \"sku\": \"KC-900\",\n  \"satuan\": \"botol\",\n  \"harga_beli\": 21000,\n  \"harga_jual\": 25000,\n  \"stok_minimum\": 5,\n  \"supplier\": \"CV Sumber Rejeki\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk/{{produk_id}}",
+                "description": "Khusus Pemilik. Stok tidak bisa diubah di sini.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Kecap Bango 520 ml\",\n  \"kategori_id\": 1,\n  \"sku\": \"KC-900\",\n  \"satuan\": \"botol\",\n  \"harga_beli\": 21000,\n  \"harga_jual\": 25000,\n  \"stok_minimum\": 5,\n  \"supplier\": \"CV Sumber Rejeki\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Produk diperbarui\",\n  \"data\": {\n    \"id\": 129,\n    \"kategori_id\": 1,\n    \"kategori\": \"Sembako\",\n    \"nama\": \"Kecap Bango 520 ml\",\n    \"sku\": \"KC-900\",\n    \"satuan\": \"botol\",\n    \"harga_beli\": 21000,\n    \"harga_jual\": 25000,\n    \"stok\": 12,\n    \"stok_minimum\": 5,\n    \"status\": \"aman\",\n    \"supplier\": \"CV Sumber Rejeki\",\n    \"foto_url\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Produk beserta Foto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk/{{produk_id}}",
+            "description": "Endpoint yang sama dengan Ubah Produk. Karena PHP tidak membaca multipart pada PUT, kirim POST dengan kolom _method=PUT.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "nama",
+                  "value": "Kecap Bango 520 ml",
+                  "type": "text"
+                },
+                {
+                  "key": "kategori_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "sku",
+                  "value": "KC-900",
+                  "type": "text"
+                },
+                {
+                  "key": "satuan",
+                  "value": "botol",
+                  "type": "text"
+                },
+                {
+                  "key": "harga_beli",
+                  "value": "21000",
+                  "type": "text"
+                },
+                {
+                  "key": "harga_jual",
+                  "value": "25000",
+                  "type": "text"
+                },
+                {
+                  "key": "stok_minimum",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "supplier",
+                  "value": "CV Sumber Rejeki",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true,
+                  "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk/{{produk_id}}",
+                "description": "Endpoint yang sama dengan Ubah Produk. Karena PHP tidak membaca multipart pada PUT, kirim POST dengan kolom _method=PUT.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nama",
+                      "value": "Kecap Bango 520 ml",
+                      "type": "text"
+                    },
+                    {
+                      "key": "kategori_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "sku",
+                      "value": "KC-900",
+                      "type": "text"
+                    },
+                    {
+                      "key": "satuan",
+                      "value": "botol",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_beli",
+                      "value": "21000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "harga_jual",
+                      "value": "25000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stok_minimum",
+                      "value": "5",
+                      "type": "text"
+                    },
+                    {
+                      "key": "supplier",
+                      "value": "CV Sumber Rejeki",
+                      "type": "text"
+                    },
+                    {
+                      "key": "foto",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Opsional. Centang lalu pilih berkas JPG atau PNG maksimal 2 MB."
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Produk diperbarui\",\n  \"data\": {\n    \"id\": 129,\n    \"kategori_id\": \"1\",\n    \"kategori\": \"Sembako\",\n    \"nama\": \"Kecap Bango 520 ml\",\n    \"sku\": \"KC-900\",\n    \"satuan\": \"botol\",\n    \"harga_beli\": \"21000\",\n    \"harga_jual\": \"25000\",\n    \"stok\": 12,\n    \"stok_minimum\": \"5\",\n    \"status\": \"aman\",\n    \"supplier\": \"CV Sumber Rejeki\",\n    \"foto_url\": null\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Produk",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/produk/{{produk_id}}",
+            "description": "Khusus Pemilik. Produk disembunyikan dan riwayat stoknya tetap tersimpan."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/produk/{{produk_id}}",
+                "description": "Khusus Pemilik. Produk disembunyikan dan riwayat stoknya tetap tersimpan."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Produk dihapus\",\n  \"data\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('produk_id', '1');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transaksi Stok",
+      "item": [
+        {
+          "name": "Catat Stok Masuk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transaksi",
+            "description": "Khusus Pemilik untuk jenis masuk. Tanggal opsional (tahun-bulan-tanggal), bawaan hari ini.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"masuk\",\n  \"jumlah\": 40,\n  \"keterangan\": \"Kiriman dari agen\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/transaksi",
+                "description": "Khusus Pemilik untuk jenis masuk. Tanggal opsional (tahun-bulan-tanggal), bawaan hari ini.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"masuk\",\n  \"jumlah\": 40,\n  \"keterangan\": \"Kiriman dari agen\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaksi berhasil disimpan\",\n  \"data\": {\n    \"id\": 131,\n    \"produk_id\": 129,\n    \"produk\": \"Kecap Bango 520 ml\",\n    \"satuan\": \"botol\",\n    \"jenis\": \"masuk\",\n    \"jumlah\": 40,\n    \"tanggal\": \"2026-12-14\",\n    \"keterangan\": \"Kiriman dari agen\",\n    \"dicatat_oleh\": \"Sari Wulandari\",\n    \"stok_sekarang\": 52,\n    \"dibuat_pada\": \"2026-12-14T18:23:21+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Oleh Kasir",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/transaksi",
+                "description": "Khusus Pemilik untuk jenis masuk. Tanggal opsional (tahun-bulan-tanggal), bawaan hari ini.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"masuk\",\n  \"jumlah\": 40,\n  \"keterangan\": \"Kiriman dari agen\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Stok masuk hanya bisa dicatat Pemilik\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat Stok Keluar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transaksi",
+            "description": "Semua peran.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_kasir}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"keluar\",\n  \"jumlah\": 5,\n  \"keterangan\": \"Penjualan eceran\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/transaksi",
+                "description": "Semua peran.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_kasir}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"keluar\",\n  \"jumlah\": 5,\n  \"keterangan\": \"Penjualan eceran\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaksi berhasil disimpan\",\n  \"data\": {\n    \"id\": 132,\n    \"produk_id\": 129,\n    \"produk\": \"Kecap Bango 520 ml\",\n    \"satuan\": \"botol\",\n    \"jenis\": \"keluar\",\n    \"jumlah\": 5,\n    \"tanggal\": \"2026-12-14\",\n    \"keterangan\": \"Penjualan eceran\",\n    \"dicatat_oleh\": \"Rina Anggraini\",\n    \"stok_sekarang\": 47,\n    \"dibuat_pada\": \"2026-12-14T18:23:25+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Melebihi stok",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/transaksi",
+                "description": "Semua peran.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_kasir}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"produk_id\": {{produk_id}},\n  \"jenis\": \"keluar\",\n  \"jumlah\": 5,\n  \"keterangan\": \"Penjualan eceran\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"jumlah\": [\n      \"Stok tidak cukup. Stok tersedia 47 botol.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat Stok",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/transaksi?produk_id={{produk_id}}",
+            "description": "Semua peran. Pemilik melihat semua catatan tokonya, Kasir hanya catatannya sendiri. Berisi 200 catatan terbaru. Parameter produk_id opsional."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/transaksi?produk_id={{produk_id}}",
+                "description": "Semua peran. Pemilik melihat semua catatan tokonya, Kasir hanya catatannya sendiri. Berisi 200 catatan terbaru. Parameter produk_id opsional."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Riwayat stok diambil\",\n  \"data\": [\n    {\n      \"id\": 132,\n      \"produk_id\": 129,\n      \"produk\": \"Kecap Bango 520 ml\",\n      \"satuan\": \"botol\",\n      \"jenis\": \"keluar\",\n      \"jumlah\": 5,\n      \"tanggal\": \"2026-12-14\",\n      \"keterangan\": \"Penjualan eceran\",\n      \"dicatat_oleh\": \"Rina Anggraini\",\n      \"stok_sekarang\": 47,\n      \"dibuat_pada\": \"2026-12-14T18:23:25+07:00\"\n    },\n    {\n      \"id\": 131,\n      \"produk_id\": 129,\n      \"produk\": \"Kecap Bango 520 ml\",\n      \"satuan\": \"botol\",\n      \"jenis\": \"masuk\",\n      \"jumlah\": 40,\n      \"tanggal\": \"2026-12-14\",\n      \"keterangan\": \"Kiriman dari agen\",\n      \"dicatat_oleh\": \"Sari Wulandari\",\n      \"stok_sekarang\": 47,\n      \"dibuat_pada\": \"2026-12-14T18:23:21+07:00\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kasir",
+      "item": [
+        {
+          "name": "Tambah Kasir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kasir",
+            "description": "Khusus Pemilik.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Doni Saputra\",\n  \"email\": \"doni.kasir@tokobusari.id\",\n  \"password\": \"rahasia1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Doni Saputra\",\n  \"email\": \"doni.kasir@tokobusari.id\",\n  \"password\": \"rahasia1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Akun kasir ditambahkan\",\n  \"data\": {\n    \"id\": 4,\n    \"nama\": \"Doni Saputra\",\n    \"email\": \"doni.kasir@tokobusari.id\",\n    \"role\": \"kasir\",\n    \"aktif\": true\n  }\n}"
+            },
+            {
+              "name": "422 Email sudah dipakai",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir",
+                "description": "Khusus Pemilik.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama\": \"Doni Saputra\",\n  \"email\": \"doni.kasir@tokobusari.id\",\n  \"password\": \"rahasia1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Data tidak valid\",\n  \"errors\": {\n    \"email\": [\n      \"Email sudah dipakai\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('kasir_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Kasir",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kasir",
+            "description": "Khusus Pemilik."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir",
+                "description": "Khusus Pemilik."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Daftar kasir diambil\",\n  \"data\": [\n    {\n      \"id\": 4,\n      \"nama\": \"Doni Saputra\",\n      \"email\": \"doni.kasir@tokobusari.id\",\n      \"role\": \"kasir\",\n      \"aktif\": true\n    },\n    {\n      \"id\": 2,\n      \"nama\": \"Rina Anggraini\",\n      \"email\": \"rina.kasir@tokobusari.id\",\n      \"role\": \"kasir\",\n      \"aktif\": true\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Oleh Kasir",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir",
+                "description": "Khusus Pemilik."
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Hanya Pemilik yang bisa melakukan ini\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nonaktifkan Kasir",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kasir/{{kasir_id}}",
+            "description": "Khusus Pemilik. Akun tidak bisa login lagi, riwayatnya tetap ada."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir/{{kasir_id}}",
+                "description": "Khusus Pemilik. Akun tidak bisa login lagi, riwayatnya tetap ada."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Akun kasir dinonaktifkan\",\n  \"data\": {\n    \"id\": 4,\n    \"nama\": \"Doni Saputra\",\n    \"email\": \"doni.kasir@tokobusari.id\",\n    \"role\": \"kasir\",\n    \"aktif\": false\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/logout",
+            "description": "Semua peran. Token yang sedang dipakai dihapus."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/logout",
+                "description": "Semua peran. Token yang sedang dipakai dihapus."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Logout berhasil\",\n  \"data\": null\n}"
+            },
+            {
+              "name": "401 Token sudah tidak berlaku",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/logout",
+                "description": "Semua peran. Token yang sedang dipakai dihapus."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Sesi berakhir, silakan login ulang\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
