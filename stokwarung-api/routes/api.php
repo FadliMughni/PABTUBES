@@ -40,5 +40,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/kasir', [KasirController::class, 'index']);
         Route::post('/kasir', [KasirController::class, 'store']);
         Route::delete('/kasir/{id}', [KasirController::class, 'destroy']);
+        Route::put('/kasir/{id}/aktifkan', [KasirController::class, 'activate']);
     });
 });

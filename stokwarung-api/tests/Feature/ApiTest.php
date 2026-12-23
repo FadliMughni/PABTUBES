@@ -224,6 +224,16 @@ class ApiTest extends TestCase
         $this->postJson('/api/login', ['email' => 'doni@toko.id', 'password' => 'rahasia1'])->assertForbidden();
     }
 
+    public function test_kasir_bisa_diaktifkan_lagi(): void
+    {
+        $id = $this->pemilik()->postJson('/api/kasir', ['nama' => 'Doni', 'email' => 'doni@toko.id', 'password' => 'rahasia1'])
+            ->assertCreated()->json('data.id');
+        $this->deleteJson("/api/kasir/$id")->assertOk();
+        $this->putJson("/api/kasir/$id/aktifkan")->assertOk()->assertJsonPath('data.aktif', true);
+        $this->postJson('/api/login', ['email' => 'doni@toko.id', 'password' => 'rahasia1'])->assertOk();
+        $this->kasir()->putJson("/api/kasir/$id/aktifkan")->assertForbidden();
+    }
+
     public function test_profil_dan_password(): void
     {
         $this->kasir()->putJson('/api/profil', ['nama' => 'Rina A', 'email' => 'rina.kasir@tokobusari.id', 'nama_toko' => 'Dibajak'])

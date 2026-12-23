@@ -40,4 +40,13 @@ class KasirController extends Controller
 
         return $this->ok('Akun kasir dinonaktifkan', new UserResource($kasir));
     }
+
+    /** Mengaktifkan lagi akun kasir yang pernah dinonaktifkan. Password-nya tetap yang lama. */
+    public function activate(Request $request, int $id): JsonResponse
+    {
+        $kasir = $request->user()->toko->users()->where('role', 'kasir')->findOrFail($id);
+        $kasir->update(['aktif' => true]);
+
+        return $this->ok('Akun kasir diaktifkan lagi', new UserResource($kasir));
+    }
 }

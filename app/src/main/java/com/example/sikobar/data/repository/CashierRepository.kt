@@ -12,4 +12,6 @@ class CashierRepository(private val api: ApiService) {
         apiCall({ api.createCashier(CashierBody(name.trim(), email.trim(), password)) }) { it.toModel() }
 
     suspend fun deactivate(id: Int): ApiResult<User> = apiCall({ api.deactivateCashier(id) }) { it.toModel() }
+
+    suspend fun activate(id: Int): ApiResult<User> = apiCall({ api.activateCashier(id) }) { it.toModel() }
 }

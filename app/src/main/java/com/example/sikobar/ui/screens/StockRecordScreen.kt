@@ -20,6 +20,11 @@ import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -46,6 +51,10 @@ import com.example.sikobar.data.StockType
 import com.example.sikobar.ui.components.*
 import com.example.sikobar.ui.theme.*
 import com.example.sikobar.util.formatDate
+import com.example.sikobar.util.formatPickerDate
+import com.example.sikobar.util.toApiDate
+import com.example.sikobar.util.todayApiDate
+import com.example.sikobar.util.todayPickerMillis
 import com.example.sikobar.util.rupiah
 
 // ===========================================================================
@@ -56,15 +65,17 @@ import com.example.sikobar.util.rupiah
  * @param onBack null jika layar ditampilkan sebagai tab (tanpa tombol kembali).
  * @param onHistory null jika tombol riwayat tidak ditampilkan.
  * @param onSave memanggil fungsi terakhir untuk mengosongkan formulir setelah berhasil disimpan.
+ *   Tanggal berformat yyyy-MM-dd, atau null untuk hari ini.
  * @param allowStockIn false untuk Kasir (hanya boleh mencatat barang keluar).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StockRecordScreen(
     products: List<Product>,
     initialProductId: Int?,
     initialType: StockType,
     onBack: (() -> Unit)?,
-    onSave: (productId: Int, type: StockType, quantity: Int, note: String, clear: () -> Unit) -> Unit,
+    onSave: (productId: Int, type: StockType, quantity: Int, note: String, date: String?, clear: () -> Unit) -> Unit,
     allowStockIn: Boolean = true,
     saving: Boolean = false,
     onHistory: (() -> Unit)? = null,
@@ -75,6 +86,9 @@ fun StockRecordScreen(
     var productId by rememberSaveable { mutableStateOf(initialProductId ?: products.firstOrNull()?.id) }
     var quantityText by rememberSaveable { mutableStateOf("1") }
     var note by rememberSaveable { mutableStateOf("") }
+    // Tanggal dari DatePicker (milidetik UTC). null berarti hari ini.
+    var dateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var datePickerOpen by remember { mutableStateOf(false) }
     var pickerOpen by remember { mutableStateOf(false) }
 
     val product = products.firstOrNull { it.id == productId }
@@ -180,10 +194,10 @@ fun StockRecordScreen(
 
             Spacer(Modifier.height(16.dp))
             AppTextField(
-                value = formatDate(System.currentTimeMillis()),
+                value = dateMillis?.let(::formatPickerDate) ?: "Hari ini, ${formatDate(System.currentTimeMillis())}",
                 onValueChange = {},
                 label = "Tanggal",
-                onClick = {} // tanggal otomatis hari ini
+                onClick = { datePickerOpen = true }
             )
 
             Spacer(Modifier.height(14.dp))
@@ -234,13 +248,41 @@ fun StockRecordScreen(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     if (product != null && canSave) {
-                        onSave(product.id, type, quantity, note) {
+                        onSave(product.id, type, quantity, note, dateMillis?.let(::toApiDate)) {
                             quantityText = "1"
                             note = ""
+                            dateMillis = null
                         }
                     }
                 }
             )
+        }
+    }
+
+    if (datePickerOpen) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = dateMillis ?: todayPickerMillis(),
+            // Transaksi tidak boleh dicatat untuk tanggal yang belum terjadi.
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = toApiDate(utcTimeMillis) <= todayApiDate()
+                override fun isSelectableYear(year: Int) = year <= todayApiDate().take(4).toInt()
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { datePickerOpen = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val picked = pickerState.selectedDateMillis
+                    // Memilih hari ini sama dengan tanggal bawaan.
+                    dateMillis = picked?.takeIf { toApiDate(it) != todayApiDate() }
+                    datePickerOpen = false
+                }) { Text("Pilih", color = BrandGreen, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { datePickerOpen = false }) { Text("Batal", color = TextSecondary) }
+            }
+        ) {
+            DatePicker(state = pickerState)
         }
     }
 
@@ -323,6 +365,6 @@ private fun StepperButton(icon: ImageVector, filled: Boolean, onClick: () -> Uni
 @Composable
 private fun StockRecordPreview() {
     SIKOBARTheme {
-        StockRecordScreen(SampleData.products, 3, StockType.IN, onBack = {}, onSave = { _, _, _, _, _ -> })
+        StockRecordScreen(SampleData.products, 3, StockType.IN, onBack = {}, onSave = { _, _, _, _, _, _ -> })
     }
 }

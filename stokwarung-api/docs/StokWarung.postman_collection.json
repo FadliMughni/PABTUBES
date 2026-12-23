@@ -2,7 +2,7 @@
   "info": {
     "name": "StokWarung API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Dokumentasi 21 endpoint StokWarung API, lengkap dengan contoh respons berhasil dan gagal.\n\nJalankan Login Pemilik dan Login Kasir lebih dulu. Token, produk_id, kategori_id, dan kasir_id terisi otomatis setelah login atau menambah data.\n\nEmail dan SKU harus unik, jadi ganti isinya jika permintaan tambah data dijalankan untuk kedua kali."
+    "description": "Dokumentasi 22 endpoint StokWarung API, lengkap dengan contoh respons berhasil dan gagal.\n\nJalankan Login Pemilik dan Login Kasir lebih dulu. Token, produk_id, kategori_id, dan kasir_id terisi otomatis setelah login atau menambah data.\n\nEmail dan SKU harus unik, jadi ganti isinya jika permintaan tambah data dijalankan untuk kedua kali."
   },
   "auth": {
     "type": "bearer",
@@ -2313,6 +2313,57 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"message\": \"Akun kasir dinonaktifkan\",\n  \"data\": {\n    \"id\": 4,\n    \"nama\": \"Doni Saputra\",\n    \"email\": \"doni.kasir@tokobusari.id\",\n    \"role\": \"kasir\",\n    \"aktif\": false\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aktifkan Kasir",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kasir/{{kasir_id}}/aktifkan",
+            "description": "Khusus Pemilik. Akun kasir yang dinonaktifkan bisa login lagi dengan password lamanya."
+          },
+          "response": [
+            {
+              "name": "200 Berhasil",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/kasir/{{kasir_id}}/aktifkan",
+                "description": "Khusus Pemilik. Akun kasir yang dinonaktifkan bisa login lagi dengan password lamanya."
+              },
+              "code": 200,
+              "status": "OK",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Akun kasir diaktifkan lagi\",\n  \"data\": {\n    \"id\": 4,\n    \"nama\": \"Doni Saputra\",\n    \"email\": \"doni.kasir@tokobusari.id\",\n    \"role\": \"kasir\",\n    \"aktif\": true\n  }\n}"
             }
           ],
           "event": [

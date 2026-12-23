@@ -18,6 +18,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,10 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +57,7 @@ private val FieldShape = RoundedCornerShape(8.dp)
 /**
  * Input teks (komponen "Input" di Figma) dengan 3 keadaan:
  * normal (abu-abu), fokus (hijau), dan error (merah + pesan di bawah).
+ * Jika [isPassword], ada tombol mata di kanan untuk melihat/menyembunyikan isinya.
  */
 @Composable
 fun AppTextField(
@@ -72,6 +77,7 @@ fun AppTextField(
     onClick: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
+    var passwordVisible by remember { mutableStateOf(false) }
     val borderColor = when {
         error != null -> DangerRed
         focused -> BrandGreen
@@ -97,7 +103,7 @@ fun AppTextField(
                 textStyle = TextStyle(fontSize = 14.sp, color = TextPrimary),
                 cursorBrush = SolidColor(BrandGreen),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                visualTransformation = if (isPassword) PasswordVisualTransformation('•') else visualTransformation,
+                visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation('•') else visualTransformation,
                 decorationBox = { inner ->
                     Row(
                         modifier = Modifier
@@ -105,7 +111,8 @@ fun AppTextField(
                             .heightIn(min = 46.dp)
                             .background(if (enabled) Color.White else Color(0xFFF3F4F6), FieldShape)
                             .border(borderWidth, borderColor, FieldShape)
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                            // Sisi kanan dilebihkan agar teks password tidak tertutup tombol mata.
+                            .padding(start = 12.dp, end = if (isPassword) 46.dp else 12.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (leadingIcon != null) {
@@ -124,6 +131,23 @@ fun AppTextField(
                     }
                 }
             )
+            if (isPassword) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .size(46.dp)
+                        .clip(FieldShape)
+                        .clickable(role = Role.Button) { passwordVisible = !passwordVisible },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (passwordVisible) "Sembunyikan password" else "Lihat password",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
             // Lapisan transparan agar field read-only (mis. pilihan kategori) bisa diklik.
             if (onClick != null) {
                 Box(Modifier.matchParentSize().then(clickModifier))
