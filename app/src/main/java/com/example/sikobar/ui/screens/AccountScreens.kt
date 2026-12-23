@@ -153,6 +153,7 @@ fun CashierScreen(
     onBack: () -> Unit,
     onAdd: (name: String, email: String, password: String, close: () -> Unit) -> Unit,
     onDeactivate: (Int) -> Unit,
+    onActivate: (Int) -> Unit = {},
 ) {
     StatusBarIcons(darkIcons = true)
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -170,7 +171,7 @@ fun CashierScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(cashiers, key = { it.id }) { cashier -> CashierRow(cashier) { deactivating = cashier } }
+                    items(cashiers, key = { it.id }) { cashier -> CashierRow(cashier, onDeactivate = { deactivating = cashier }, onActivate = { onActivate(cashier.id) }) }
                 }
             }
         }
@@ -210,7 +211,7 @@ fun CashierScreen(
 }
 
 @Composable
-private fun CashierRow(cashier: User, onDeactivate: () -> Unit) {
+private fun CashierRow(cashier: User, onDeactivate: () -> Unit, onActivate: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().background(Color.White, CardShape).padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -227,7 +228,7 @@ private fun CashierRow(cashier: User, onDeactivate: () -> Unit) {
             TextButton(onClick = onDeactivate) { Text("Nonaktifkan", color = DangerRed, fontSize = 12.sp) }
         } else {
             RoleChip("NONAKTIF", background = BorderGray, content = TextSecondary)
-            Spacer(Modifier.width(8.dp))
+            TextButton(onClick = onActivate) { Text("Aktifkan", color = BrandGreen, fontSize = 12.sp) }
         }
     }
 }

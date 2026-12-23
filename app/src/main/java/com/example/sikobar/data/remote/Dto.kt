@@ -50,7 +50,9 @@ data class StockBody(
     @SerializedName("produk_id") val produkId: Int,
     val jenis: String,
     val jumlah: Int,
-    val keterangan: String
+    val keterangan: String,
+    /** yyyy-MM-dd. null tidak ikut dikirim, jadi server memakai tanggal hari ini. */
+    val tanggal: String? = null
 )
 
 data class CashierBody(val nama: String, val email: String, val password: String)

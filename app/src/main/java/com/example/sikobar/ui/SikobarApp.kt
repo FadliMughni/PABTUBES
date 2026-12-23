@@ -203,7 +203,8 @@ private fun LoggedInApp(container: AppContainer, session: Session, auth: AuthVie
                         onAdd = { name, email, password, close ->
                             vm.add(name, email, password) { close(); showToast(context, it) }
                         },
-                        onDeactivate = { vm.deactivate(it) { message -> showToast(context, message) } }
+                        onDeactivate = { vm.deactivate(it) { message -> showToast(context, message) } },
+                        onActivate = { vm.activate(it) { message -> showToast(context, message) } }
                     )
                 }
             }
@@ -280,8 +281,8 @@ private fun StockRecordRoute(
                 allowStockIn = allowStockIn,
                 onBack = onBack,
                 onHistory = onHistory,
-                onSave = { productId, type, quantity, note, clear ->
-                    stock.record(productId, type, quantity, note) {
+                onSave = { productId, type, quantity, note, date, clear ->
+                    stock.record(productId, type, quantity, note, date) {
                         clear()
                         onSaved()
                         showToast(context, it)

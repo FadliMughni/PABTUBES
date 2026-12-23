@@ -66,8 +66,8 @@ class StockViewModel(private val repository: StockRepository) : ViewModel() {
     val history = Loader(viewModelScope) { repository.history() }
     val form = Submitter(viewModelScope)
 
-    fun record(productId: Int, type: StockType, quantity: Int, note: String, onSuccess: (String) -> Unit) =
-        form.submit({ repository.record(productId, type, quantity, note) }, onSuccess)
+    fun record(productId: Int, type: StockType, quantity: Int, note: String, date: String?, onSuccess: (String) -> Unit) =
+        form.submit({ repository.record(productId, type, quantity, note, date) }, onSuccess)
 }
 
 class CashierViewModel(private val repository: CashierRepository) : ViewModel() {
@@ -79,4 +79,7 @@ class CashierViewModel(private val repository: CashierRepository) : ViewModel() 
 
     fun deactivate(id: Int, onSuccess: (String) -> Unit) =
         form.submit({ repository.deactivate(id) }) { cashiers.load(); onSuccess(it) }
+
+    fun activate(id: Int, onSuccess: (String) -> Unit) =
+        form.submit({ repository.activate(id) }) { cashiers.load(); onSuccess(it) }
 }

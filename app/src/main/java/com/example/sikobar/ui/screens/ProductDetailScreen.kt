@@ -160,7 +160,7 @@ fun ProductDetailScreen(
                     if (index > 0) HorizontalDivider(color = BorderGray)
                     ActivityRow(
                         activity,
-                        title = if (activity.type == StockType.IN) "Stok masuk" else "Terjual",
+                        title = if (activity.type == StockType.IN) "Stok masuk" else "Stok keluar",
                         subtitle = "${formatDate(activity.timestamp)} · oleh ${activity.byUser}"
                     )
                 }

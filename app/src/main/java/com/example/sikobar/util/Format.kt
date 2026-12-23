@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 private val IdLocale: Locale = Locale.forLanguageTag("id-ID")
 
@@ -35,6 +36,25 @@ fun formatDayTime(millis: Long, now: Long = System.currentTimeMillis()): String 
     val day = if (isSameDay(millis, now)) "Hari ini" else formatDate(millis)
     return "$day · ${formatTime(millis)}"
 }
+
+// DatePicker memakai milidetik UTC tengah malam untuk tanggal yang dipilih,
+// jadi tanggal pilihan dibaca dengan zona UTC, sedangkan "hari ini" dengan zona HP.
+private val Utc: TimeZone = TimeZone.getTimeZone("UTC")
+
+/** Tanggal dari DatePicker untuk ditampilkan, mis. "18 Des 2026". */
+fun formatPickerDate(utcMillis: Long): String =
+    SimpleDateFormat("dd MMM yyyy", IdLocale).apply { timeZone = Utc }.format(Date(utcMillis))
+
+/** Tanggal dari DatePicker dalam format API, mis. "2026-12-18". */
+fun toApiDate(utcMillis: Long): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = Utc }.format(Date(utcMillis))
+
+/** Tanggal hari ini menurut HP dalam format API. */
+fun todayApiDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+/** Hari ini dalam bentuk yang dipakai DatePicker. */
+fun todayPickerMillis(): Long =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = Utc }.parse(todayApiDate())!!.time
 
 fun isSameDay(a: Long, b: Long): Boolean {
     val ca = Calendar.getInstance().apply { timeInMillis = a }

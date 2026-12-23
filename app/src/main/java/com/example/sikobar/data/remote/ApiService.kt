@@ -19,7 +19,7 @@ import retrofit2.http.PartMap
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Semua endpoint StokWarung API (21 endpoint). */
+/** Semua endpoint StokWarung API (22 endpoint). */
 interface ApiService {
     @POST("register")
     suspend fun register(@Body body: RegisterBody): ApiResponse<SessionDto>
@@ -93,6 +93,9 @@ interface ApiService {
 
     @DELETE("kasir/{id}")
     suspend fun deactivateCashier(@Path("id") id: Int): ApiResponse<UserDto>
+
+    @PUT("kasir/{id}/aktifkan")
+    suspend fun activateCashier(@Path("id") id: Int): ApiResponse<UserDto>
 }
 
 /** Menambahkan token ke setiap permintaan dan mengakhiri sesi jika token ditolak. */
